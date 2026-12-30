@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23245c48'/%3E%3Ctext x='7' y='24' fill='white' font-family='sans-serif' font-size='24' font-weight='700'%3Eh%3C/text%3E%3C/svg%3E">
+  <title>HEARTH — Household finances, in focus</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="HEARTH home">
+        <span class="brand-mark" aria-hidden="true">h.</span>
+        <span>HEARTH<small>HOUSEHOLD FINANCE</small></span>
+      </a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="transactions"><span>⇄</span> Transactions</button>
+        <button class="nav-item" data-view="budgets"><span>▤</span> Budgets</button>
+        <button class="nav-item" data-view="goals"><span>◎</span> Savings goals</button>
+        <button class="nav-item" data-view="analytics"><span>⌁</span> Analytics</button>
+        <button class="nav-item" data-view="reports"><span>▧</span> Reports</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><i></i><span id="connection-label">Checking connection…</span></div>
+        <p>Made for the life you’re building.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR HOUSEHOLD, IN BALANCE</div>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="top-actions">
+          <span class="demo-badge">DEMO HOUSEHOLD</span>
+          <button class="button button-dark" id="quick-add">＋ Add transaction</button>
+        </div>
+      </header>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="app-error" class="notice notice-error" role="alert" hidden></div>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row">
+          <div><h2>A little more clarity, every day.</h2><p id="dashboard-caption">Your latest month, at a glance.</p></div>
+          <label class="month-control">REPORTING MONTH <select id="dashboard-month" aria-label="Reporting month"></select></label>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-heading">Money in <span class="kpi-icon icon-green">↗</span></div><strong id="kpi-income">—</strong><small>income this month</small></article>
+          <article class="kpi-card"><div class="kpi-heading">Money out <span class="kpi-icon icon-coral">↘</span></div><strong id="kpi-expenses">—</strong><small>expenses this month</small></article>
+          <article class="kpi-card"><div class="kpi-heading">Net savings <span class="kpi-icon icon-gold">✳</span></div><strong id="kpi-savings">—</strong><small id="kpi-rate">savings rate —</small></article>
+          <article class="kpi-card"><div class="kpi-heading">Activity <span class="kpi-icon icon-blue">↔</span></div><strong id="kpi-count">—</strong><small id="kpi-average">average expense —</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel panel-chart"><div class="panel-heading"><div><h3>Monthly rhythm</h3><p>Income compared with spending</p></div><span class="chart-key"><i class="key-income"></i>In <i class="key-expense"></i>Out</span></div><canvas id="monthly-chart" height="220" aria-label="Monthly income and expense bar chart"></canvas></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Where it goes</h3><p>Spending by category</p></div></div><div id="category-breakdown" class="category-list"><p class="empty-state">Loading your spending…</p></div></article>
+        </div>
+        <div class="dashboard-grid dashboard-grid-bottom">
+          <article class="panel"><div class="panel-heading"><div><h3>Budget pulse</h3><p>Limits and actual spending</p></div><button class="text-button" data-go="budgets">All budgets →</button></div><div id="dashboard-budgets" class="budget-list"></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>One thing to notice</h3><p>Based on your latest month</p></div></div><div id="insight-card" class="insight-card"></div></article>
+        </div>
+      </section>
+
+      <section class="view" id="view-transactions">
+        <div class="section-intro"><div><h2>Every in and out.</h2><p>Search, filter, and keep your household ledger up to date.</p></div><button class="button button-dark" id="new-transaction">＋ New transaction</button></div>
+        <form class="panel form-panel" id="transaction-form">
+          <div class="panel-heading"><div><h3 id="transaction-form-title">Add a transaction</h3><p>All amounts are entered as positive values.</p></div></div>
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <label>Type<select name="transaction_type" required><option>Expense</option><option>Income</option></select></label>
+            <label>Amount<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+            <label>Category<select name="category_id" required></select></label>
+            <label>Date<input name="transaction_date" type="date" required></label>
+            <label>Person or merchant<input name="person_merchant" maxlength="160" placeholder="Who was it with?"></label>
+            <label>Payment method<select name="payment_method" required><option value="">Choose one</option><option>Card</option><option>Cash</option><option>Bank transfer</option><option>Direct debit</option><option>Digital wallet</option><option>Other</option></select></label>
+            <label class="field-wide">Notes<input name="notes" maxlength="1000" placeholder="Optional detail"></label>
+          </div>
+          <div class="form-actions"><button class="button button-dark" type="submit">Save transaction</button><button class="button button-quiet" type="button" id="cancel-transaction-edit" hidden>Cancel edit</button></div>
+        </form>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h3>Transaction history</h3><p id="transaction-count-label">Your recorded activity</p></div></div>
+          <form id="transaction-filters" class="filter-row">
+            <input name="q" placeholder="Search merchant, notes…" aria-label="Search">
+            <select name="type" aria-label="Type"><option value="">All types</option><option>Income</option><option>Expense</option></select>
+            <select name="category" aria-label="Category"><option value="">All categories</option></select>
+            <input name="month" type="month" aria-label="Filter by month">
+            <input name="year" type="number" min="1900" max="2200" placeholder="Year" aria-label="Filter by year">
+            <input name="start_date" type="date" aria-label="From date">
+            <input name="end_date" type="date" aria-label="To date">
+            <select name="sort" aria-label="Sort by"><option value="date">Date</option><option value="amount">Amount</option><option value="category">Category</option><option value="merchant">Merchant</option><option value="type">Type</option></select>
+            <select name="order" aria-label="Sort order"><option value="desc">Newest / highest</option><option value="asc">Oldest / lowest</option></select>
+            <button class="button button-quiet" type="submit">Apply</button>
+            <button class="text-button" type="reset">Clear</button>
+          </form>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Transaction</th><th>Category</th><th>Method</th><th class="amount-cell">Amount</th><th>Actions</th></tr></thead><tbody id="transaction-rows"></tbody></table></div>
+          <p id="transaction-empty" class="empty-state" hidden>No transactions match these filters yet.</p>
+          <div class="table-pager" id="transaction-pager" hidden><button class="button button-quiet" id="transactions-previous" type="button">← Previous</button><span id="transaction-page-label"></span><button class="button button-quiet" id="transactions-next" type="button">Next →</button></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-budgets">
+        <div class="section-intro"><div><h2>Give your spending a plan.</h2><p>Set monthly category limits and see how the month is unfolding.</p></div></div>
+        <div class="budgets-layout">
+          <form class="panel form-panel" id="budget-form">
+            <div class="panel-heading"><div><h3 id="budget-form-title">Set a monthly budget</h3><p>One limit per category and month.</p></div></div>
+            <input type="hidden" name="id">
+            <label>Expense category<select name="category_id" required></select></label>
+            <label>Month<input name="budget_month" type="month" required></label>
+            <label>Monthly limit<input name="limit_amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+            <div class="form-actions"><button class="button button-dark" type="submit">Save budget</button><button class="button button-quiet" type="button" id="cancel-budget-edit" hidden>Cancel edit</button></div>
+          </form>
+          <div id="budget-cards" class="budget-cards"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-goals">
+        <div class="section-intro"><div><h2>Make room for what matters.</h2><p>Keep a clear view of your savings milestones.</p></div></div>
+        <div class="goals-layout">
+          <form class="panel form-panel" id="goal-form">
+            <div class="panel-heading"><div><h3 id="goal-form-title">Create a savings goal</h3><p>Track progress toward a household priority.</p></div></div>
+            <input type="hidden" name="id">
+            <label>Goal name<input name="name" maxlength="120" required placeholder="e.g. Emergency fund"></label>
+            <div class="form-grid form-grid-two">
+              <label>Target amount<input name="target_amount" type="number" min="0.01" step="0.01" required></label>
+              <label>Saved so far<input name="current_amount" type="number" min="0" step="0.01" value="0" required></label>
+            </div>
+            <label>Target date <span class="muted">(optional)</span><input name="target_date" type="date"></label>
+            <label>Notes<input name="notes" maxlength="1000" placeholder="A little context (optional)"></label>
+            <div class="form-actions"><button class="button button-dark" type="submit">Save goal</button><button class="button button-quiet" type="button" id="cancel-goal-edit" hidden>Cancel edit</button></div>
+          </form>
+          <div id="goal-cards" class="goal-cards"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-analytics">
+        <div class="section-intro"><div><h2>See the patterns.</h2><p>Explore real transaction history with Pandas and NumPy summaries.</p></div></div>
+        <form class="panel filter-row analytics-filters" id="analytics-filters"><label>From<input name="start_date" type="date"></label><label>To<input name="end_date" type="date"></label><button class="button button-dark">Update analysis</button><button type="reset" class="button button-quiet">All dates</button></form>
+        <div class="kpi-grid analytics-kpis" id="analytics-kpis"></div>
+        <div class="dashboard-grid">
+          <article class="panel panel-chart"><div class="panel-heading"><div><h3>Category spending</h3><p>Ranked from recorded expenses</p></div></div><div id="analytics-categories"></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Month over month</h3><p>Change versus the prior month's spending</p></div></div><div id="analytics-monthly"></div></article>
+        </div>
+        <article class="panel unusual-panel"><div class="panel-heading"><div><h3>Spending to review</h3><p>Category-month totals above that category’s average by two standard deviations.</p></div></div><div id="unusual-spending"></div></article>
+        <article class="panel unusual-panel"><div class="panel-heading"><div><h3>Possible duplicate records</h3><p>Exact matches surfaced for review; HEARTH never deletes them automatically.</p></div></div><div id="duplicate-spending"></div></article>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-intro"><div><h2>A monthly snapshot.</h2><p>Choose a month for an on-screen summary or a CSV export.</p></div></div>
+        <article class="panel report-panel">
+          <form id="report-form" class="report-controls"><label>Month<select id="report-month" aria-label="Report month"></select></label><button class="button button-dark" type="submit">Build report</button><button class="button button-quiet" id="download-report" type="button">Download CSV</button></form>
+          <div id="report-content"><p class="empty-state">Choose a month to view its report.</p></div>
+        </article>
+        <article class="panel powerbi-note"><div class="powerbi-mark">P</div><div><h3>Power BI, ready for your next step.</h3><p>Connect Power BI Desktop to the HEARTH MySQL database and follow the model, setup, and DAX guide in <code>powerbi/documentation/</code>. A .pbix file has not been generated in this environment.</p></div></article>
+      </section>
+
+      <footer class="app-footer"><span>HEARTH · Thoughtful household finance</span><span>Demonstration data is fictional.</span></footer>
+    </main>
+  </div>
+</body>
+</html>
