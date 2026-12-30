@@ -32,8 +32,14 @@ hearth/
 │   ├── queries.sql                # Parameterized reporting examples
 │   └── *.sqlite.sql               # Local/test schema and demo data
 ├── powerbi/documentation/
-│   ├── SETUP.md
-│   └── dax_measures.md
+│   ├── CONNECT_MYSQL.md
+│   ├── DATA_MODEL.md
+│   ├── DAX_MEASURES.md
+│   ├── REPORT_PAGES.md
+│   └── REFRESH_AND_VALIDATION.md
+├── powerbi/assets/
+│   ├── PowerQuery_M.md
+│   └── validate_november_2026.sql
 ├── tests/
 ├── docs/PROJECT_REPORT.md
 ├── .env.example
@@ -132,7 +138,7 @@ All dashboard and report metrics are derived from stored rows. Demo records are 
 
 ## Power BI
 
-The project provides a MySQL data model and import/connect steps plus a DAX measure guide in [`powerbi/documentation/`](powerbi/documentation/). A `.pbix` report is not included: Power BI Desktop and a configured MySQL server were not available here, so no live Power BI connection or report has been created or verified. See the Power BI guide for setup and the four planned report pages.
+Power BI is a separate MySQL reporting component; the Flask dashboard and built-in Reports page remain independent. The build package is documented in [`powerbi/README.md`](powerbi/README.md), including the MySQL connection, model/relationships, DAX, four report pages, Power Query, refresh, and November reconciliation SQL. A `.pbix` report is not included: Power BI Desktop and a configured MySQL server were not available here, so no live connection or report has been created or verified.
 
 ## Testing
 
