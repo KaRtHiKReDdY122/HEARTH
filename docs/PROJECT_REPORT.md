@@ -45,7 +45,7 @@ Flask application (backend/app.py)
 Power BI Desktop ── planned MySQL connector ── hearth_finance
 ```
 
-The frontend is a lightweight single-page workspace with dashboard, transactions, budgets, savings goals, analytics, and reports views. Flask routes are grouped by domain. Analytical functions accept record collections and remain callable without an HTTP request context.
+The frontend is a lightweight single-page workspace with dashboard, transactions, budgets, savings goals, analytics, and reports views. The analytics view defaults to the latest completed month, provides a reporting-month selector plus custom date bounds, and keeps the full monthly trend visible while filtering headline/category figures. Flask routes are grouped by domain. Analytical functions accept record collections and remain callable without an HTTP request context.
 
 ## Relational model
 

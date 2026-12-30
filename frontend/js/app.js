@@ -6,6 +6,7 @@ const state = {
   month: null,
   currency: 'INR',
   transactionPage: 1,
+  analyticsInitialized: false,
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -92,6 +93,28 @@ function fillMonthSelect(select, months, chosen) {
   ).join('');
 }
 
+function latestCompletedMonth(months) {
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const completed = [...months].filter((month) => month < currentMonth).sort().reverse();
+  return completed[0] || [...months].sort().reverse()[0] || '';
+}
+
+function setAnalyticsMonth(month) {
+  const form = $('#analytics-filters');
+  const start = form.elements.start_date;
+  const end = form.elements.end_date;
+  if (!month) {
+    start.value = '';
+    end.value = '';
+    return;
+  }
+  const [year, monthNumber] = month.split('-').map(Number);
+  const lastDay = new Date(year, monthNumber, 0).getDate();
+  start.value = `${month}-01`;
+  end.value = `${month}-${String(lastDay).padStart(2, '0')}`;
+}
+
 async function loadDashboard(month) {
   try {
     const data = await api(`/api/dashboard${month ? `?month=${encodeURIComponent(month)}` : ''}`);
@@ -99,7 +122,7 @@ async function loadDashboard(month) {
     state.month = data.month;
     const historyMonths = data.monthly_performance.map((row) => row.month);
     fillMonthSelect($('#dashboard-month'), historyMonths, data.month);
-    fillMonthSelect($('#report-month'), historyMonths, data.month);
+    fillMonthSelect($('#report-month'), historyMonths, latestCompletedMonth(historyMonths));
     $('#dashboard-caption').textContent = `Your household in ${monthLabel(data.month)}.`;
     const values = data.metrics;
     $('#kpi-income').textContent = money(values.income);
@@ -388,15 +411,31 @@ async function deleteRecord(path, reload) {
 }
 
 async function loadAnalytics() {
-  const params = new URLSearchParams(new FormData($('#analytics-filters')));
-  for (const [key, value] of [...params.entries()]) if (!value) params.delete(key);
   try {
+    if (!state.analyticsInitialized) {
+      const dashboard = state.dashboard || await api('/api/dashboard');
+      const months = dashboard.monthly_performance.map((row) => row.month);
+      const preferredMonth = latestCompletedMonth(months);
+      const monthSelect = $('#analytics-month');
+      monthSelect.innerHTML = [
+        '<option value="">All dates</option>',
+        '<option value="custom">Custom date range</option>',
+        ...[...months].sort().reverse().map((month) =>
+          `<option value="${escapeHTML(month)}">${escapeHTML(monthLabel(month))}</option>`),
+      ].join('');
+      monthSelect.value = preferredMonth;
+      setAnalyticsMonth(preferredMonth);
+      state.analyticsInitialized = true;
+    }
+    const params = new URLSearchParams(new FormData($('#analytics-filters')));
+    params.delete('reporting_month');
+    for (const [key, value] of [...params.entries()]) if (!value) params.delete(key);
     const data = await api(`/api/analytics?${params}`);
     const metrics = data.metrics;
     $('#analytics-kpis').innerHTML = [
       ['Income', metrics.income], ['Expenses', metrics.expenses],
       ['Net savings', metrics.net_savings], ['Savings rate', `${metrics.savings_rate.toFixed(1)}%`],
-    ].map(([label, value]) => `<article class="kpi-card"><div class="kpi-heading">${label}</div><strong>${typeof value === 'number' ? money(value) : value}</strong><small>selected date range</small></article>`).join('');
+    ].map(([label, value]) => `<article class="kpi-card"><div class="kpi-heading">${label}</div><strong>${typeof value === 'number' ? money(value) : value}</strong><small>${$('#analytics-month').value ? escapeHTML(monthLabel($('#analytics-month').value)) : 'selected date range'}</small></article>`).join('');
     const categoryContainer = $('#analytics-categories');
     if (!data.categories.length) categoryContainer.innerHTML = '<p class="empty-state">No expense data for this date range.</p>';
     else categoryContainer.innerHTML = data.categories.map((row) => `
@@ -405,8 +444,18 @@ async function loadAnalytics() {
         <span class="progress-track"><span style="width:${row.share_percent}%"></span></span>
         <strong>${money(row.amount)}</strong>
       </div>`).join('');
-    $('#analytics-monthly').innerHTML = data.month_over_month.length ? `
-      <div class="mini-table">${data.month_over_month.map((row) => `<div class="mini-table-row"><span>${escapeHTML(monthLabel(row.month))}</span><strong>${money(row.expenses)}</strong><span class="month-change ${Number(row.expense_change_percent) > 0 ? 'negative' : ''}">${row.expense_change_percent === null ? '—' : `${Number(row.expense_change_percent) > 0 ? '+' : ''}${Number(row.expense_change_percent).toFixed(1)}%`}</span></div>`).join('')}</div>` : '<p class="empty-state">No monthly data to compare.</p>';
+    const trend = data.monthly;
+    const trendRows = trend.map((row, index) => {
+      const previous = trend[index - 1]?.expenses;
+      return {
+        ...row,
+        expense_change_percent: previous
+          ? (Number(row.expenses) - Number(previous)) / Number(previous) * 100
+          : null,
+      };
+    });
+    $('#analytics-monthly').innerHTML = trendRows.length ? `
+      <div class="mini-table">${trendRows.map((row) => `<div class="mini-table-row"><span>${escapeHTML(monthLabel(row.month))}</span><strong>${money(row.expenses)}</strong><span class="month-change ${Number(row.expense_change_percent) > 0 ? 'negative' : ''}">${row.expense_change_percent === null ? '—' : `${Number(row.expense_change_percent) > 0 ? '+' : ''}${Number(row.expense_change_percent).toFixed(1)}%`}</span></div>`).join('')}</div>` : '<p class="empty-state">No monthly data to compare.</p>';
     $('#unusual-spending').innerHTML = data.unusual_spending.length ? `
       <div class="mini-table">${data.unusual_spending.map((row) => `<div class="mini-table-row"><span>${escapeHTML(row.category)} · ${escapeHTML(monthLabel(row.month))}</span><strong>${money(row.amount)}</strong><span>${money(row.baseline_threshold)} threshold</span></div>`).join('')}</div>` : '<p class="empty-state">No unusually high category-month totals detected in this range.</p>';
     $('#duplicate-spending').innerHTML = data.possible_duplicates.length ? `
@@ -417,7 +466,7 @@ async function loadAnalytics() {
 async function loadReportMonths() {
   try {
     const dashboard = state.dashboard || await api('/api/dashboard');
-    fillMonthSelect($('#report-month'), dashboard.monthly_performance.map((row) => row.month), dashboard.month);
+    fillMonthSelect($('#report-month'), dashboard.monthly_performance.map((row) => row.month), latestCompletedMonth(dashboard.monthly_performance.map((row) => row.month)));
     await loadReport();
   } catch (error) { showError(error.message); }
 }
@@ -490,8 +539,21 @@ function connectEvents() {
   $('#goal-form').addEventListener('submit', submitGoal);
   $('#cancel-goal-edit').addEventListener('click', () => resetForm($('#goal-form'), '#goal-form-title', '#cancel-goal-edit'));
   $('#dashboard-month').addEventListener('change', (event) => loadDashboard(event.target.value));
+  $('#analytics-month').addEventListener('change', (event) => {
+    if (event.target.value !== 'custom') setAnalyticsMonth(event.target.value);
+    loadAnalytics();
+  });
+  $$('#analytics-filters [name=start_date], #analytics-filters [name=end_date]').forEach((input) => {
+    input.addEventListener('change', () => {
+      $('#analytics-month').value = 'custom';
+      loadAnalytics();
+    });
+  });
   $('#analytics-filters').addEventListener('submit', (event) => { event.preventDefault(); loadAnalytics(); });
-  $('#analytics-filters').addEventListener('reset', () => window.setTimeout(loadAnalytics, 0));
+  $('#analytics-filters').addEventListener('reset', () => {
+    $('#analytics-month').value = '';
+    window.setTimeout(loadAnalytics, 0);
+  });
   $('#report-form').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });
   $('#report-month').addEventListener('change', loadReport);
   $('#download-report').addEventListener('click', downloadReport);

@@ -8,7 +8,7 @@ HEARTH is a fresh Flask, HTML, CSS, and JavaScript household finance application
 - Month-level dashboard KPIs, spending categories, monthly income/expense history, budget alerts, and a short spending insight.
 - Category-and-month budgets with live utilization, remaining amounts, and over-budget indicators.
 - Savings goals with target dates, progress, and remaining-to-save calculations.
-- Date-filtered category analysis, month-over-month expense changes, exact duplicate candidates, and high-spending flags.
+- Date-filtered category analysis, whole-history month-over-month expense trends, exact duplicate candidates, and high-spending flags. The analytics page defaults to the latest completed month and offers a month selector so a partial current month does not silently inflate its headline figures.
 - Monthly reports and a downloadable CSV of the selected month's recorded transactions.
 - MySQL schema and demo seed scripts; Power BI model, setup, and DAX documentation.
 
@@ -116,7 +116,7 @@ The app's current configuration selects one `HEARTH_DEFAULT_USER_ID`; the API do
 | GET | `/api/analytics?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD` | Date-filtered analytical summaries |
 | GET | `/api/reports/monthly?month=YYYY-MM` | Monthly totals, category breakdown, and transaction rows |
 
-Transaction list filters include `q`, `type`, `category`, `start_date`, `end_date`, `month`, `year`, `sort`, `order`, `page`, and `limit`. Error responses use JSON with an `error` message. Positive amounts are required for new transactions, budgets, and goals; a goal's saved amount may be zero.
+Transaction list filters include `q`, `type`, `category`, `start_date`, `end_date`, `month`, `year`, `sort`, `order`, `page`, and `limit`. Analytics headline metrics, categories, unusual-spend flags, and duplicate candidates honor the selected date range; its month-over-month table intentionally keeps the full recorded history for context. Error responses use JSON with an `error` message. Positive amounts are required for new transactions, budgets, and goals; a goal's saved amount may be zero.
 
 ## Analytics
 

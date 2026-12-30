@@ -139,11 +139,17 @@
 
       <section class="view" id="view-analytics">
         <div class="section-intro"><div><h2>See the patterns.</h2><p>Explore real transaction history with Pandas and NumPy summaries.</p></div></div>
-        <form class="panel filter-row analytics-filters" id="analytics-filters"><label>From<input name="start_date" type="date"></label><label>To<input name="end_date" type="date"></label><button class="button button-dark">Update analysis</button><button type="reset" class="button button-quiet">All dates</button></form>
+        <form class="panel filter-row analytics-filters" id="analytics-filters">
+          <label>Reporting month<select name="reporting_month" id="analytics-month" aria-label="Reporting month"></select></label>
+          <label>From<input name="start_date" type="date"></label>
+          <label>To<input name="end_date" type="date"></label>
+          <button class="button button-dark">Update analysis</button>
+          <button type="reset" class="button button-quiet">Clear dates</button>
+        </form>
         <div class="kpi-grid analytics-kpis" id="analytics-kpis"></div>
         <div class="dashboard-grid">
           <article class="panel panel-chart"><div class="panel-heading"><div><h3>Category spending</h3><p>Ranked from recorded expenses</p></div></div><div id="analytics-categories"></div></article>
-          <article class="panel"><div class="panel-heading"><div><h3>Month over month</h3><p>Change versus the prior month's spending</p></div></div><div id="analytics-monthly"></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Month over month</h3><p>Whole-history comparison; headline totals follow the selected period.</p></div></div><div id="analytics-monthly"></div></article>
         </div>
         <article class="panel unusual-panel"><div class="panel-heading"><div><h3>Spending to review</h3><p>Category-month totals above that category’s average by two standard deviations.</p></div></div><div id="unusual-spending"></div></article>
         <article class="panel unusual-panel"><div class="panel-heading"><div><h3>Possible duplicate records</h3><p>Exact matches surfaced for review; HEARTH never deletes them automatically.</p></div></div><div id="duplicate-spending"></div></article>

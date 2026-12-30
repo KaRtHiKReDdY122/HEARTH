@@ -1,4 +1,5 @@
 from flask import Blueprint, request
+from datetime import date
 
 from backend.analytics.finance import (
     category_summary,
@@ -28,9 +29,11 @@ def month_records(rows, month):
     return [row for row in rows if str(row["transaction_date"])[:7] == month]
 
 
-def latest_month(rows):
-    dates = [str(row["transaction_date"])[:7] for row in rows]
-    return max(dates) if dates else None
+def latest_completed_month(rows):
+    months = sorted({str(row["transaction_date"])[:7] for row in rows})
+    current_month = date.today().strftime("%Y-%m")
+    completed = [month for month in months if month < current_month]
+    return completed[-1] if completed else (months[-1] if months else None)
 
 
 @bp.get("/categories")
@@ -42,7 +45,7 @@ def categories():
 @bp.get("/dashboard")
 def dashboard():
     rows = all_transactions()
-    month = valid_month(request.args["month"]) if request.args.get("month") else latest_month(rows)
+    month = valid_month(request.args["month"]) if request.args.get("month") else latest_completed_month(rows)
     if not month:
         from datetime import date
 
@@ -79,7 +82,8 @@ def dashboard():
 
 @bp.get("/analytics")
 def analytics():
-    rows = all_transactions()
+    all_rows = all_transactions()
+    rows = all_rows
     start = valid_date(request.args["start_date"], "Start date") if request.args.get("start_date") else None
     end = valid_date(request.args["end_date"], "End date") if request.args.get("end_date") else None
     if start and end and start > end:
@@ -91,8 +95,8 @@ def analytics():
     return result(
         {
             "metrics": summarize_finances(rows),
-            "monthly": monthly_summary(rows),
-            "month_over_month": month_over_month(rows),
+            "monthly": monthly_summary(all_rows),
+            "month_over_month": month_over_month(all_rows),
             "categories": category_summary(rows),
             "unusual_spending": unusual_spending(rows),
             "possible_duplicates": detect_duplicate_transactions(rows),
@@ -103,7 +107,7 @@ def analytics():
 @bp.get("/reports/monthly")
 def monthly_report():
     rows = all_transactions()
-    month = valid_month(request.args["month"]) if request.args.get("month") else latest_month(rows)
+    month = valid_month(request.args["month"]) if request.args.get("month") else latest_completed_month(rows)
     if not month:
         from datetime import date
 

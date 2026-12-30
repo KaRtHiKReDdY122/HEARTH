@@ -1,4 +1,5 @@
 from backend.app import create_app
+from datetime import date
 
 
 def transaction_payload(client, **overrides):
@@ -121,6 +122,47 @@ def test_monthly_report_and_analytics_endpoint(client):
     assert analytics.status_code == 200
     assert analytics.get_json()["metrics"]["transaction_count"] > 0
     assert "possible_duplicates" in analytics.get_json()
+
+
+def test_analytics_date_range_excludes_other_month_from_kpis_but_keeps_full_trend(client):
+    december_category = next(
+        item for item in client.get("/api/categories").get_json()["items"]
+        if item["name"] == "Dining" and item["kind"] == "Expense"
+    )
+    created = client.post(
+        "/api/transactions",
+        json=transaction_payload(
+            client,
+            category_id=december_category["id"],
+            amount="2500.00",
+            transaction_date="2026-12-16",
+            person_merchant="Fictional December purchase",
+            notes="Fictional month-filter test",
+        ),
+    )
+    assert created.status_code == 201
+
+    november = client.get(
+        "/api/analytics?start_date=2026-11-01&end_date=2026-11-30"
+    ).get_json()
+    december = client.get(
+        "/api/analytics?start_date=2026-12-01&end_date=2026-12-31"
+    ).get_json()
+    assert november["metrics"]["expenses"] == 4710
+    assert december["metrics"]["expenses"] == 7260
+    assert [row["month"] for row in november["monthly"]] == ["2026-09", "2026-10", "2026-11", "2026-12"]
+
+
+def test_default_dashboard_and_monthly_report_use_latest_completed_month(client):
+    current_month = date.today().strftime("%Y-%m")
+    history = client.get("/api/dashboard").get_json()["monthly_performance"]
+    completed = [row["month"] for row in history if row["month"] < current_month]
+    expected = max(completed) if completed else max(row["month"] for row in history)
+
+    dashboard = client.get("/api/dashboard").get_json()
+    report = client.get("/api/reports/monthly").get_json()
+    assert dashboard["month"] == expected
+    assert report["month"] == expected
 
 
 def test_reopening_sqlite_database_does_not_duplicate_demo_records(tmp_path):
