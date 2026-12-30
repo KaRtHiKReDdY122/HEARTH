@@ -4,7 +4,7 @@ const state = {
   report: null,
   activeView: 'dashboard',
   month: null,
-  currency: 'USD',
+  currency: 'INR',
   transactionPage: 1,
 };
 

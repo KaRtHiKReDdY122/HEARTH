@@ -51,7 +51,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 export HEARTH_DATABASE=sqlite
 export HEARTH_SQLITE_PATH="$PWD/instance/hearth-local.sqlite3"
-export HEARTH_CURRENCY=USD
+export HEARTH_CURRENCY=INR
 python -m backend.app
 ```
 
@@ -88,7 +88,7 @@ Open `http://127.0.0.1:5000`. The first SQLite start creates `instance/hearth.sq
    export MYSQL_USER=hearth_app
    export MYSQL_PASSWORD='your-local-secret'
    export HEARTH_DEFAULT_USER_ID=1
-   export HEARTH_CURRENCY=USD
+   export HEARTH_CURRENCY=INR
    python -m backend.app
    ```
 

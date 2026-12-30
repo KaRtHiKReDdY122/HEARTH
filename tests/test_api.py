@@ -20,7 +20,7 @@ def transaction_payload(client, **overrides):
 
 def test_database_health_and_transaction_crud_and_filters(client):
     assert client.get("/api/health").get_json() == {
-        "status": "ok", "database": "sqlite", "currency": "USD",
+        "status": "ok", "database": "sqlite", "currency": "INR",
     }
     created = client.post("/api/transactions", json=transaction_payload(client))
     assert created.status_code == 201
@@ -129,7 +129,7 @@ def test_reopening_sqlite_database_does_not_duplicate_demo_records(tmp_path):
         "DATABASE_DRIVER": "sqlite",
         "SQLITE_PATH": str(tmp_path / "reopen.sqlite3"),
         "DEFAULT_USER_ID": 1,
-        "CURRENCY_CODE": "USD",
+        "CURRENCY_CODE": "INR",
     }
     first_client = create_app(settings).test_client()
     before = first_client.get("/api/transactions?limit=200").get_json()["total"]

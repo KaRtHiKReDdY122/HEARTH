@@ -16,8 +16,8 @@ class Config:
         "charset": "utf8mb4",
     }
     SQLITE_PATH = os.getenv(
-        "HEARTH_SQLITE_PATH", str(PROJECT_ROOT / "instance" / "hearth-local.sqlite3")
+        "HEARTH_SQLITE_PATH", str(PROJECT_ROOT / "instance" / "hearth-india.sqlite3")
     )
     DEFAULT_USER_ID = int(os.getenv("HEARTH_DEFAULT_USER_ID", "1"))
-    CURRENCY_CODE = os.getenv("HEARTH_CURRENCY", "USD").upper()
+    CURRENCY_CODE = os.getenv("HEARTH_CURRENCY", "INR").upper()
     JSON_SORT_KEYS = False

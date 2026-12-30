@@ -11,7 +11,7 @@ def app(tmp_path):
             "DATABASE_DRIVER": "sqlite",
             "SQLITE_PATH": str(tmp_path / "hearth-test.sqlite3"),
             "DEFAULT_USER_ID": 1,
-            "CURRENCY_CODE": "USD",
+            "CURRENCY_CODE": "INR",
         }
     )
     yield application
