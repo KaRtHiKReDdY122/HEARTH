@@ -73,7 +73,7 @@ Dashboard figures are computed from MySQL/SQLite-backed records on request; the 
 
 ## Power BI integration plan
 
-See `powerbi/documentation/SETUP.md` for MySQL connector setup, relationship guidance, four planned report pages, and the DAX measure catalog. Desktop authoring and a reachable MySQL instance are prerequisites to create and validate a `.pbix`. Neither was available in the build environment, so this project contains documentation, not a completed or verified Power BI connection/report.
+The separate Power BI component includes MySQL connection instructions, a star-schema model and relationship specification, Power Query M preparation, DAX measures, four page layouts, refresh guidance, and read-only November reconciliation SQL under `powerbi/`. It consumes the same MySQL facts independently of the Flask Reports page. Desktop authoring and a reachable MySQL instance are prerequisites to create and validate a `.pbix`. Neither was available in the build environment, so this project contains a manual build package, not a completed or verified Power BI connection/report.
 
 ## Testing
 

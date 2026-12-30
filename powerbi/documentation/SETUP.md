@@ -1,5 +1,7 @@
 # HEARTH Power BI reporting setup
 
+> **Updated guide:** Follow [`CONNECT_MYSQL.md`](CONNECT_MYSQL.md), [`DATA_MODEL.md`](DATA_MODEL.md), and [`REFRESH_AND_VALIDATION.md`](REFRESH_AND_VALIDATION.md) for the current model and validation steps. This earlier overview is retained for reference; the model and measure definitions below are superseded by `DATA_MODEL.md` and `DAX_MEASURES.md`.
+
 This guide describes a new Power BI connection to the `hearth_finance` MySQL database. It is a setup/model specification only: no `.pbix` report or live connection was created or verified in the project environment.
 
 ## Prerequisites and connection
