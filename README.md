@@ -158,3 +158,11 @@ The `.pbix` report is maintained separately from the source repository.
 ### Dashboard Preview
 
 ![HEARTH Power BI Dashboard](HEARTH_Dashboard.png)
+## Project Status
+
+- Flask application: Implemented
+- MySQL database: Configured and tested locally
+- SQLite testing: Supported
+- Power BI dashboard: Created and tested with demo data
+- Automated tests: Available through pytest
+- Production deployment: Future work
