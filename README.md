@@ -1,18 +1,22 @@
-# HEARTH — Household Finance Analytics
+## HEARTH – Household Finance Analytics
 
-HEARTH is a fresh Flask, HTML, CSS, and JavaScript household finance application. It stores records in MySQL in production, uses Pandas and NumPy for analytics, and includes a separate SQLite mode for local evaluation and automated tests. The included household data is fictional demonstration data.
+HEARTH is a household finance management and analytics application designed to help users track income, expenses, budgets and savings goals.
 
-## What is included
+### Key Features
+- Track income and expenses.
+- Categorize financial transactions.
+- Create and monitor monthly budgets.
+- Set and track savings goals.
+- Generate financial reports and CSV exports.
+- Analyze financial performance using Power BI dashboards.
 
-- Transaction create, read, update, and delete, with text search, date/month/year/category/type filters, selectable sorting, and pagination.
-- Month-level dashboard KPIs, spending categories, monthly income/expense history, budget alerts, and a short spending insight.
-- Category-and-month budgets with live utilization, remaining amounts, and over-budget indicators.
-- Savings goals with target dates, progress, and remaining-to-save calculations.
-- Date-filtered category analysis, whole-history month-over-month expense trends, exact duplicate candidates, and high-spending flags. The analytics page defaults to the latest completed month and offers a month selector so a partial current month does not silently inflate its headline figures.
-- Monthly reports and a downloadable CSV of the selected month's recorded transactions.
-- MySQL schema and demo seed scripts; Power BI model, setup, and DAX documentation.
-
-## Project layout
+### Technology Stack
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python, Flask
+- **Data Analysis:** Pandas, NumPy
+- **Database:** MySQL, SQLite for testing
+- **Visualization:** Power BI
+- **Testing:** Pytest
 
 ```text
 hearth/
