@@ -138,22 +138,19 @@ All dashboard and report metrics are derived from stored rows. Demo records are 
 
 ## Power BI
 
-Power BI is a separate MySQL reporting component; the Flask dashboard and built-in Reports page remain independent. The build package is documented in [`powerbi/README.md`](powerbi/README.md), including the MySQL connection, model/relationships, DAX, four report pages, Power Query, refresh, and November reconciliation SQL. A `.pbix` report is not included: Power BI Desktop and a configured MySQL server were not available here, so no live connection or report has been created or verified.
+Power BI is integrated as a separate MySQL reporting component for HEARTH. The project includes a Power BI dashboard covering:
 
-## Testing
+- Financial Overview: Total Income, Total Expenses, Net Cash Flow and Total Savings.
+- Monthly Income vs Expenses.
+- Expense Analysis by Category.
+- Budget Limit vs Actual Expenses.
+- Savings Goals: Target vs Current Savings.
 
-Run the API, database-adapter, analytics, validation, budget, and savings-goal tests with:
+The Power BI report connects to the `hearth_finance` MySQL database using a dedicated read-only account. The dashboard was created and tested using fictional demonstration data.
 
-```bash
-HEARTH_DATABASE=sqlite python -m pytest -q
-```
+The MySQL connection setup, data model, relationships, DAX measures and reporting instructions are documented in [`powerbi/README.md`](powerbi/README.md).
 
-Tests create an isolated SQLite database under pytest's temporary directory and seed fictional data. A successful SQLite health check validates the local adapter; it does not certify MySQL server connectivity or the MySQL schema against a running server.
+The `.pbix` report is maintained separately from the source repository.
+### Dashboard Preview
 
-## Limitations and future work
-
-- No login, role management, multi-household account isolation, or account recovery.
-- No bank import, recurring transaction automation, currency conversion, or live exchange rates.
-- MySQL behavior and the Power BI Desktop connection need verification in an environment with MySQL 8.0+ and Power BI installed.
-- The built-in demonstration data and sample budgets are fictional and intended only for evaluation.
-- Add authentication and migrations, MySQL integration tests, backup/restore procedures, audit history, and a generated `.pbix` report before a production rollout.
+![HEARTH Power BI Dashboard](HEARTH_Dashboard.png)
